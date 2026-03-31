@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harshwardhan Nair — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b; --bg2: #111114; --bg3: #18181d;
+    --surface: #1e1e24; --border: #2a2a35;
+    --accent: #c8a96e; --accent2: #8b6fff; --accent3: #ff6b6b;
+    --text: #e8e4dc; --text2: #9990a0; --text3: #635d70;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Mono', monospace; font-weight: 300; overflow-x: hidden; cursor: none; }
+
+  /* CURSOR */
+  .cursor { position: fixed; top: 0; left: 0; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; mix-blend-mode: difference; }
+  .cursor-ring { position: fixed; top: 0; left: 0; width: 36px; height: 36px; border: 1px solid rgba(200,169,110,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; transition: transform 0.18s ease, width 0.2s, height 0.2s; }
+  .cursor-ring.expand { width: 56px; height: 56px; }
+
+  /* NOISE */
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9000; opacity: 0.4; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 4rem; z-index: 100; background: linear-gradient(to bottom, rgba(10,10,11,0.95), transparent); backdrop-filter: blur(2px); }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 0.15em; color: var(--accent); text-decoration: none; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--text2); text-decoration: none; font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; transition: color 0.25s; position: relative; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -3px; left: 0; width: 0; height: 1px; background: var(--accent); transition: width 0.3s; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* HERO */
+  #hero { min-height: 100vh; display: flex; align-items: center; padding: 8rem 4rem 4rem; position: relative; overflow: hidden; }
+  .hero-bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(200,169,110,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(200,169,110,0.04) 1px, transparent 1px); background-size: 80px 80px; mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent); }
+  .hero-orb { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+  .orb-1 { width: 500px; height: 500px; background: rgba(200,169,110,0.07); top: -100px; right: -100px; }
+  .orb-2 { width: 350px; height: 350px; background: rgba(139,111,255,0.06); bottom: 50px; left: 100px; }
+  .hero-content { position: relative; z-index: 2; max-width: 960px; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--accent); margin-bottom: 2rem; opacity: 0; animation: fadeUp 0.8s 0.2s forwards; }
+  .hero-tag::before { content: ''; display: block; width: 32px; height: 1px; background: var(--accent); }
+
+  /* NAME — HARSHWARDHAN one line, NAIR below larger */
+  .hero-name { font-family: 'Bebas Neue', sans-serif; line-height: 0.9; opacity: 0; animation: fadeUp 0.9s 0.35s forwards; }
+  .hero-name .line1 { display: block; font-size: clamp(3rem, 7.8vw, 8.2rem); letter-spacing: 0.05em; color: var(--text); white-space: nowrap; }
+  .hero-name .line2 { display: block; font-size: clamp(4.5rem, 11.5vw, 12.5rem); letter-spacing: 0.04em; color: var(--accent); white-space: nowrap; margin-top: -0.05em; }
+
+  .hero-subtitle { font-family: 'DM Serif Display', serif; font-style: italic; font-size: clamp(1.1rem, 2.5vw, 1.7rem); color: var(--text2); margin-top: 1.8rem; opacity: 0; animation: fadeUp 0.9s 0.5s forwards; }
+  .hero-desc { max-width: 560px; font-size: 0.82rem; line-height: 1.9; color: var(--text3); margin-top: 2rem; opacity: 0; animation: fadeUp 0.9s 0.65s forwards; }
+  .hero-cta { display: flex; gap: 1.2rem; align-items: center; margin-top: 3rem; opacity: 0; animation: fadeUp 0.9s 0.8s forwards; }
+  .btn-primary { padding: 0.85rem 2.2rem; background: var(--accent); color: #0a0a0b; font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; font-weight: 500; transition: all 0.25s; border: none; cursor: pointer; }
+  .btn-primary:hover { background: #e0c080; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(200,169,110,0.25); }
+  .btn-ghost { padding: 0.85rem 2.2rem; border: 1px solid var(--border); color: var(--text2); font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; transition: all 0.25s; }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+  .hero-scroll-hint { position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text3); opacity: 0; animation: fadeUp 1s 1.2s forwards; }
+  .scroll-line { width: 1px; height: 50px; background: linear-gradient(to bottom, var(--accent), transparent); animation: scrollLine 2s infinite; }
+  @keyframes scrollLine { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1);transform-origin:top} 51%{transform:scaleY(1);transform-origin:bottom} 100%{transform:scaleY(0);transform-origin:bottom} }
+
+  /* SECTIONS */
+  section { padding: 6rem 4rem; position: relative; }
+  .section-label { display: flex; align-items: center; gap: 1rem; font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+  .section-label::before { content: attr(data-num); font-size: 0.6rem; color: var(--text3); }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem, 6vw, 5rem); letter-spacing: 0.03em; line-height: 1; margin-bottom: 1rem; }
+  .section-divider { width: 60px; height: 1px; background: linear-gradient(to right, var(--accent), transparent); margin-bottom: 3rem; }
+
+  /* ABOUT */
+  #about { background: var(--bg2); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; max-width: 1200px; margin: 0 auto; }
+  .about-img-wrap { position: relative; }
+  .about-img-placeholder { width: 100%; aspect-ratio: 3/4; background: var(--bg3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .about-img-placeholder::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(200,169,110,0.05), transparent 60%); }
+  .about-img-placeholder svg { opacity: 0.15; }
+  .about-img-frame { position: absolute; bottom: -16px; right: -16px; width: 80%; height: 80%; border: 1px solid var(--accent); opacity: 0.3; pointer-events: none; }
+  .about-badge { position: absolute; top: 1.5rem; left: -1.5rem; background: var(--accent); color: #0a0a0b; padding: 0.6rem 1rem; font-size: 0.65rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; }
+  .about-text p { font-size: 0.85rem; line-height: 2; color: var(--text2); margin-bottom: 1.2rem; }
+  .about-text p strong { color: var(--text); font-weight: 400; }
+  .about-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; color: var(--accent); line-height: 1; }
+  .stat-label { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text3); margin-top: 0.3rem; }
+
+  /* EDUCATION */
+  #education { background: var(--bg); }
+  .edu-timeline { max-width: 800px; margin: 0 auto; position: relative; }
+  .edu-timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: linear-gradient(to bottom, var(--accent), var(--border), transparent); }
+  .edu-item { padding: 0 0 3rem 2.5rem; position: relative; opacity: 0; transform: translateX(-20px); transition: all 0.6s ease; }
+  .edu-item.visible { opacity: 1; transform: translateX(0); }
+  .edu-dot { position: absolute; left: -5px; top: 5px; width: 11px; height: 11px; border: 2px solid var(--accent); background: var(--bg); border-radius: 50%; }
+  .edu-year { font-size: 0.65rem; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .edu-degree { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--text); margin-bottom: 0.3rem; }
+  .edu-inst { font-size: 0.78rem; color: var(--text2); margin-bottom: 0.8rem; }
+  .edu-desc { font-size: 0.78rem; line-height: 1.8; color: var(--text3); }
+  .edu-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+  .tag { padding: 0.25rem 0.75rem; border: 1px solid var(--border); font-size: 0.62rem; letter-spacing: 0.12em; color: var(--text3); text-transform: uppercase; transition: all 0.2s; }
+  .tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* PROJECTS */
+  #projects { background: var(--bg2); }
+  .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; max-width: 1300px; margin: 0 auto; }
+  .project-card { background: var(--bg3); border: 1px solid var(--border); overflow: hidden; position: relative; transition: all 0.35s ease; opacity: 0; transform: translateY(30px); }
+  .project-card.visible { opacity: 1; transform: translateY(0); }
+  .project-card:hover { border-color: var(--accent); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+  .project-card.featured { grid-column: span 2; }
+  .project-thumb { width: 100%; aspect-ratio: 16/9; background: var(--surface); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .stepflex-logo { position: absolute; left: 20px; bottom: 16px; width: 96px; height: auto; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); background: rgba(255,255,255,0.02); padding: 6px; }
+  .project-card.featured .project-thumb { aspect-ratio: 21/9; }
+  .project-thumb-pattern { position: absolute; inset: 0; opacity: 0.3; }
+  .project-num { position: absolute; top: 1rem; right: 1rem; font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: rgba(200,169,110,0.12); }
+  .project-body { padding: 1.5rem; }
+  .project-cat { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.6rem; }
+  .project-title { font-family: 'DM Serif Display', serif; font-size: 1.15rem; color: var(--text); margin-bottom: 0.7rem; }
+  .project-desc { font-size: 0.76rem; line-height: 1.8; color: var(--text3); margin-bottom: 1.2rem; }
+  .project-links { display: flex; gap: 1rem; }
+  .project-link { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text2); text-decoration: none; display: flex; align-items: center; gap: 0.4rem; transition: color 0.2s; }
+  .project-link:hover { color: var(--accent); }
+  .project-link:hover .arr { transform: translate(3px,-3px); }
+  .arr { display: inline-block; transition: transform 0.2s; }
+
+  /* SKILLS */
+  #skills { background: var(--bg); }
+  .skills-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 5rem; max-width: 1200px; margin: 0 auto; }
+  .skills-intro p { font-size: 0.82rem; line-height: 1.9; color: var(--text2); }
+  .skills-categories { display: flex; flex-direction: column; gap: 2.5rem; }
+  .skill-cat-title { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 0.15em; color: var(--text3); margin-bottom: 1rem; text-transform: uppercase; }
+  .skill-bars { display: flex; flex-direction: column; gap: 1rem; }
+  .skill-bar-header { display: flex; justify-content: space-between; margin-bottom: 0.4rem; }
+  .skill-name { font-size: 0.75rem; color: var(--text2); }
+  .skill-pct { font-size: 0.68rem; color: var(--text3); }
+  .skill-track { height: 2px; background: var(--border); overflow: hidden; }
+  .skill-fill { height: 100%; background: linear-gradient(to right, var(--accent), var(--accent2)); width: 0; transition: width 1.2s cubic-bezier(0.25,1,0.5,1); }
+  .skill-icons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .skill-chip { padding: 0.4rem 0.9rem; background: var(--surface); border: 1px solid var(--border); font-size: 0.68rem; letter-spacing: 0.1em; color: var(--text3); transition: all 0.2s; }
+  .skill-chip:hover { border-color: var(--accent2); color: var(--accent2); background: rgba(139,111,255,0.06); }
+
+  /* EXPERIENCE */
+  #experience { background: var(--bg2); }
+  .exp-card { max-width: 900px; margin: 0 auto; background: var(--bg3); border: 1px solid var(--border); padding: 2.5rem; display: flex; gap: 2.5rem; align-items: flex-start; transition: border-color 0.3s; }
+  .exp-card:hover { border-color: var(--accent); }
+  .exp-year-block { min-width: 120px; padding-top: 0.3rem; }
+  .exp-year { font-size: 0.65rem; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; }
+  .exp-company { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--text); line-height: 1; margin-top: 0.3rem; }
+  .exp-role { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text3); margin-top: 0.5rem; }
+  .exp-title { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--text); margin-bottom: 0.8rem; }
+  .exp-desc { font-size: 0.8rem; line-height: 1.9; color: var(--text2); }
+
+  /* CERTIFICATIONS */
+  #certifications { background: var(--bg); }
+  .cert-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 1100px; margin: 0 auto; }
+  .cert-card { background: var(--bg3); border: 1px solid var(--border); padding: 1.5rem; transition: border-color 0.25s, transform 0.25s; opacity: 0; transform: translateY(20px); }
+  .cert-card.visible { opacity: 1; transform: translateY(0); }
+  .cert-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .cert-icon { color: var(--accent); margin-bottom: 1rem; }
+  .cert-name { font-size: 0.8rem; color: var(--text); line-height: 1.5; margin-bottom: 0.4rem; }
+  .cert-issuer { font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text3); }
+
+  /* ACHIEVEMENTS */
+  #achievements { background: var(--bg2); }
+  .ach-card { max-width: 900px; margin: 0 auto; background: var(--bg3); border: 1px solid var(--border); padding: 2rem 2.5rem; display: flex; align-items: center; gap: 2rem; transition: border-color 0.3s; }
+  .ach-card:hover { border-color: var(--accent3); }
+  .ach-rank { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; color: var(--accent3); line-height: 1; min-width: 90px; text-align: center; }
+  .ach-rank span { display: block; font-size: 0.75rem; color: var(--text3); letter-spacing: 0.1em; font-family: 'DM Mono', monospace; text-transform: uppercase; }
+  .ach-title { font-family: 'DM Serif Display', serif; font-size: 1.2rem; color: var(--text); margin-bottom: 0.4rem; }
+  .ach-desc { font-size: 0.78rem; line-height: 1.8; color: var(--text2); }
+
+  /* RESUME */
+  #resume { background: var(--bg); }
+  .resume-inner { max-width: 900px; margin: 0 auto; text-align: center; }
+  .resume-inner p { font-size: 0.85rem; line-height: 1.9; color: var(--text2); max-width: 550px; margin: 0 auto 2.5rem; }
+  .resume-card { background: var(--bg3); border: 1px solid var(--border); padding: 3rem; display: flex; align-items: center; justify-content: space-between; transition: border-color 0.3s; text-decoration: none; max-width: 600px; margin: 0 auto; }
+  .resume-card:hover { border-color: var(--accent); }
+  .resume-file-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: var(--text); }
+  .resume-meta { font-size: 0.68rem; letter-spacing: 0.15em; color: var(--text3); text-transform: uppercase; margin-top: 0.3rem; }
+  .resume-icon { color: var(--accent); }
+
+  /* CONTACT */
+  #contact { background: var(--bg2); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 5rem; max-width: 1100px; margin: 0 auto; align-items: start; }
+  .contact-big { font-family: 'DM Serif Display', serif; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.4; color: var(--text); margin-bottom: 2rem; }
+  .contact-big em { font-style: italic; color: var(--accent); }
+  .contact-links { display: flex; flex-direction: column; margin-top: 2.5rem; }
+  .contact-link-item { display: flex; flex-direction: column; text-decoration: none; color: var(--text2); font-size: 0.78rem; transition: color 0.2s; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+  .contact-link-item:hover { color: var(--accent); }
+  .contact-link-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text3); margin-bottom: 0.2rem; }
+  .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+  .form-label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text3); }
+  .form-input, .form-textarea { background: var(--bg3); border: 1px solid var(--border); padding: 0.9rem 1.1rem; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.8rem; outline: none; transition: border-color 0.25s; resize: none; }
+  .form-input:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-textarea { height: 130px; }
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--text3); }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--border); padding: 2rem 4rem; display: flex; align-items: center; justify-content: space-between; background: var(--bg); }
+  .footer-copy { font-size: 0.65rem; letter-spacing: 0.15em; color: var(--text3); text-transform: uppercase; }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a { font-size: 0.65rem; letter-spacing: 0.15em; color: var(--text3); text-decoration: none; text-transform: uppercase; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+  .reveal { opacity: 0; transform: translateY(30px); transition: all 0.7s cubic-bezier(0.25,1,0.5,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    #hero { padding: 6rem 1.5rem 3rem; }
+    .hero-name .line1 { font-size: clamp(2rem, 9vw, 4rem); }
+    .hero-name .line2 { font-size: clamp(3rem, 13vw, 6rem); }
+    .about-grid, .skills-layout, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .projects-grid, .cert-grid { grid-template-columns: 1fr; }
+    .project-card.featured { grid-column: span 1; }
+    .exp-card { flex-direction: column; gap: 1.5rem; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">HN</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#certifications">Certs</a></li>
+    <li><a href="#achievements">Wins</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-orb orb-1"></div>
+  <div class="hero-orb orb-2"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Open to Internships &amp; Opportunities</div>
+    <h1 class="hero-name">
+      <span class="line1">HARSHWARDHAN</span>
+      <span class="line2">NAIR</span>
+    </h1>
+    <p class="hero-subtitle">CS Engineer · AI Builder · Frontend Developer</p>
+    <p class="hero-desc">Motivated Computer Science undergraduate at Jain (Deemed-to-be) University, Bengaluru — building AI-driven systems, full-stack applications, and e-commerce platforms with a focus on user-centric design and problem-solving.</p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary">View Work</a>
+      <a href="#contact" class="btn-ghost">Get in Touch</a>
+    </div>
+  </div>
+  <div class="hero-scroll-hint"><div class="scroll-line"></div>Scroll</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-img-wrap reveal">
+      <div class="about-img-placeholder">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="30" r="16" stroke="#c8a96e" stroke-width="1.5"/>
+          <path d="M10 72c0-16.569 13.431-30 30-30s30 13.431 30 30" stroke="#c8a96e" stroke-width="1.5"/>
+        </svg>
+        <div class="about-img-frame"></div>
+      </div>
+      <div class="about-badge">Available Now</div>
+    </div>
+    <div class="about-text reveal">
+      <div class="section-label" data-num="01">About me</div>
+      <h2 class="section-title">The Story So Far</h2>
+      <div class="section-divider"></div>
+      <p>I'm <strong>Harshwardhan Nair</strong>, a B.Tech Computer Science &amp; Engineering student at <strong>Jain (Deemed-to-be) University, Bengaluru</strong> — graduating in 2027 with a CGPA of 8.1 and a relentless drive to build things that matter.</p>
+      <p>My work sits at the intersection of <strong>AI, full-stack web development, and visual design</strong>. From foot-type detection systems powered by OpenCV to responsive e-commerce platforms, I build products that are technically solid and delightful to use.</p>
+      <p>Proficient in Python, JavaScript, and modern frameworks — with hands-on experience in machine learning, OpenAI &amp; Gemini APIs, and data analysis using Pandas and NumPy.</p>
+      <div class="about-stats">
+        <div><div class="stat-num">3+</div><div class="stat-label">Projects Built</div></div>
+        <div><div class="stat-num">8.1</div><div class="stat-label">CGPA</div></div>
+        <div><div class="stat-num">5</div><div class="stat-label">Certifications</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-label reveal" data-num="02">Education</div>
+    <h2 class="section-title reveal">Academic Track</h2>
+    <div class="section-divider reveal"></div>
+    <div class="edu-timeline">
+      <div class="edu-item">
+        <div class="edu-dot"></div>
+        <div class="edu-year">2023 — 2027</div>
+        <div class="edu-degree">B.Tech — Computer Science &amp; Engineering</div>
+        <div class="edu-inst">Jain (Deemed-to-be) University · Bengaluru, India · Core CGPA: 8.1</div>
+        <div class="edu-desc">Focused on AI, full-stack development, and systems design. Actively participating in hackathons and building practical projects in machine learning, web development, and data analysis.</div>
+        <div class="edu-tags">
+          <span class="tag">Data Structures</span><span class="tag">Algorithms</span><span class="tag">Machine Learning</span><span class="tag">DBMS</span><span class="tag">Computer Networks</span>
+        </div>
+      </div>
+      <div class="edu-item">
+        <div class="edu-dot"></div>
+        <div class="edu-year">2010 — 2023</div>
+        <div class="edu-degree">Class XII — CBSE</div>
+        <div class="edu-inst">Delhi Public School · Neelbad, Bhopal, India · 78%</div>
+        <div class="edu-desc">Completed schooling with a PCM background. Built early interest in computers and programming, which led to pursuing engineering.</div>
+        <div class="edu-tags">
+          <span class="tag">Physics</span><span class="tag">Maths</span><span class="tag">Chemistry</span><span class="tag">Computer Science</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div style="max-width:1300px;margin:0 auto;">
+    <div class="section-label reveal" data-num="03">Projects</div>
+    <h2 class="section-title reveal">Selected Work</h2>
+    <div class="section-divider reveal"></div>
+    <div class="projects-grid">
+
+      <!-- StepFlex — Featured -->
+      <div class="project-card featured">
+        <div class="project-thumb">
+          <svg class="project-thumb-pattern" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+            <defs><pattern id="pg1" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1" fill="#c8a96e"/></pattern></defs>
+            <rect width="600" height="260" fill="url(#pg1)"/>
+            <ellipse cx="300" cy="130" rx="110" ry="65" fill="none" stroke="#c8a96e" stroke-width="0.8"/>
+            <ellipse cx="300" cy="130" rx="65" ry="38" fill="none" stroke="#c8a96e" stroke-width="0.5"/>
+            <line x1="190" y1="130" x2="410" y2="130" stroke="#c8a96e" stroke-width="0.5"/>
+            <line x1="300" y1="65" x2="300" y2="195" stroke="#c8a96e" stroke-width="0.5"/>
+            <circle cx="300" cy="130" r="9" fill="none" stroke="#c8a96e" stroke-width="1"/>
+          </svg>
+          <img src="stepflex-logo.png" alt="StepFlex logo" class="stepflex-logo">
+          <div class="project-num">01</div>
+        </div>
+        <div class="project-body">
+          <div class="project-cat">AI · Computer Vision · Full Stack</div>
+          <div class="project-title">StepFlex — Foot-Type Detection &amp; Shoe Recommendation System</div>
+          <div class="project-desc">Full-stack AI web application that analyzes foot images using OpenCV to classify foot type (flat, normal, high arch) and provides personalized shoe recommendations. Integrated image processing, contour detection, and a responsive UI with real-time visualization.</div>
+          <div class="edu-tags" style="margin-bottom:1.2rem;">
+            <span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">Flask</span><span class="tag">JavaScript</span><span class="tag">HTML/CSS</span>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/23btrct044-pixel" target="_blank" class="project-link">GitHub <span class="arr">↗</span></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Marble E-Commerce -->
+      <div class="project-card">
+        <div class="project-thumb">
+          <svg class="project-thumb-pattern" viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+            <defs><pattern id="pg2" x="0" y="0" width="30" height="30" patternUnits="userSpaceOnUse"><line x1="0" y1="30" x2="30" y2="0" stroke="#8b6fff" stroke-width="0.4"/></pattern></defs>
+            <rect width="300" height="170" fill="url(#pg2)"/>
+            <rect x="35" y="25" width="230" height="32" fill="none" stroke="#8b6fff" stroke-width="0.6"/>
+            <rect x="35" y="67" width="108" height="78" fill="none" stroke="#8b6fff" stroke-width="0.6"/>
+            <rect x="157" y="67" width="108" height="35" fill="none" stroke="#8b6fff" stroke-width="0.6"/>
+            <rect x="157" y="110" width="108" height="35" fill="none" stroke="#8b6fff" stroke-width="0.6"/>
+          </svg>
+          <div class="project-num">02</div>
+        </div>
+        <div class="project-body">
+          <div class="project-cat">E-Commerce · Frontend</div>
+          <div class="project-title">Marble E-Commerce Platform</div>
+          <div class="project-desc">Responsive marble e-commerce platform with product catalog management, search and filtering features, and an intuitive UI to streamline online purchasing.</div>
+          <div class="edu-tags" style="margin-bottom:1.2rem;">
+            <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/23btrct044-pixel" target="_blank" class="project-link">GitHub <span class="arr">↗</span></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jharkhand Tourism -->
+      <div class="project-card">
+        <div class="project-thumb">
+          <svg class="project-thumb-pattern" viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+            <defs><pattern id="pg3" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#c8a96e"/></pattern></defs>
+            <rect width="300" height="170" fill="url(#pg3)" opacity="0.4"/>
+            <path d="M150 25 L205 85 L182 85 L182 145 L118 145 L118 85 L95 85 Z" fill="none" stroke="#c8a96e" stroke-width="0.8"/>
+            <circle cx="150" cy="25" r="7" fill="none" stroke="#c8a96e" stroke-width="0.8"/>
+          </svg>
+          <div class="project-num">03</div>
+        </div>
+        <div class="project-body">
+          <div class="project-cat">Tourism · Web Development</div>
+          <div class="project-title">Jharkhand Tourism Website</div>
+          <div class="project-desc">Tourism platform providing travelers with top guides, destination details, and travel recommendations for seamless trip planning across Jharkhand.</div>
+          <div class="edu-tags" style="margin-bottom:1.2rem;">
+            <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/23btrct044-pixel" target="_blank" class="project-link">GitHub <span class="arr">↗</span></a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="skills-layout">
+    <div class="reveal">
+      <div class="section-label" data-num="04">Skills</div>
+      <h2 class="section-title">What I<br>Bring</h2>
+      <div class="section-divider"></div>
+      <div class="skills-intro">
+        <p>Proficient in Python, JavaScript, and modern frameworks — with hands-on experience in AI APIs, machine learning, and data analysis. I build things end-to-end.</p>
+      </div>
+    </div>
+    <div class="skills-categories reveal">
+      <div>
+        <div class="skill-cat-title">Programming Languages</div>
+        <div class="skill-bars">
+          <div><div class="skill-bar-header"><span class="skill-name">Python</span><span class="skill-pct">88%</span></div><div class="skill-track"><div class="skill-fill" data-width="88"></div></div></div>
+          <div><div class="skill-bar-header"><span class="skill-name">JavaScript</span><span class="skill-pct">82%</span></div><div class="skill-track"><div class="skill-fill" data-width="82"></div></div></div>
+          <div><div class="skill-bar-header"><span class="skill-name">HTML / CSS</span><span class="skill-pct">90%</span></div><div class="skill-track"><div class="skill-fill" data-width="90"></div></div></div>
+          <div><div class="skill-bar-header"><span class="skill-name">Java</span><span class="skill-pct">72%</span></div><div class="skill-track"><div class="skill-fill" data-width="72"></div></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="skill-cat-title">AI / Data Analysis</div>
+        <div class="skill-bars">
+          <div><div class="skill-bar-header"><span class="skill-name">OpenAI API / Gemini / Ollama</span><span class="skill-pct">80%</span></div><div class="skill-track"><div class="skill-fill" data-width="80"></div></div></div>
+          <div><div class="skill-bar-header"><span class="skill-name">Pandas / NumPy / Matplotlib / Seaborn</span><span class="skill-pct">78%</span></div><div class="skill-track"><div class="skill-fill" data-width="78"></div></div></div>
+          <div><div class="skill-bar-header"><span class="skill-name">Transformers / LLM Basics</span><span class="skill-pct">70%</span></div><div class="skill-track"><div class="skill-fill" data-width="70"></div></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="skill-cat-title">Frameworks, Tools &amp; Databases</div>
+        <div class="skill-icons">
+          <span class="skill-chip">Flask</span>
+          <span class="skill-chip">Git / GitHub</span>
+          <span class="skill-chip">Linux</span>
+          <span class="skill-chip">Jupyter</span>
+          <span class="skill-chip">OpenCV</span>
+          <span class="skill-chip">SQLite</span>
+          <span class="skill-chip">MySQL</span>
+          <span class="skill-chip">MongoDB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-label reveal" data-num="05">Experience</div>
+    <h2 class="section-title reveal">Work History</h2>
+    <div class="section-divider reveal"></div>
+    <div class="exp-card reveal">
+      <div class="exp-year-block">
+        <div class="exp-year">Internship</div>
+        <div class="exp-company">Prodigy<br>Infotech</div>
+        <div class="exp-role">Frontend Dev</div>
+      </div>
+      <div>
+        <div class="exp-title">Frontend Developer Intern</div>
+        <div class="exp-desc">Worked as a Frontend Developer intern at Prodigy Infotech, contributing to building and maintaining responsive web interfaces. Gained hands-on experience in real-world development workflows, UI implementation, and collaborating in a professional team environment.</div>
+        <div class="edu-tags" style="margin-top:1.2rem;">
+          <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">Responsive Design</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-label reveal" data-num="06">Certifications</div>
+    <h2 class="section-title reveal">Credentials</h2>
+    <div class="section-divider reveal"></div>
+    <div class="cert-grid">
+      <div class="cert-card">
+        <div class="cert-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <div class="cert-name">Introduction to Computers, Operating Systems &amp; Security</div>
+        <div class="cert-issuer">Coursera</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+        <div class="cert-name">Introduction to Software Engineering</div>
+        <div class="cert-issuer">Coursera</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+        <div class="cert-name">Creating Database Tables with SQL</div>
+        <div class="cert-issuer">Coursera</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div class="cert-name">Basics of Cisco Networking</div>
+        <div class="cert-issuer">Cisco NetAcad</div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div class="cert-name">Introduction to Cloud Computing</div>
+        <div class="cert-issuer">Coursera</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section id="achievements">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-label reveal" data-num="07">Achievements</div>
+    <h2 class="section-title reveal">Milestones</h2>
+    <div class="section-divider reveal"></div>
+    <div class="ach-card reveal">
+      <div class="ach-rank">12<span>th place</span></div>
+      <div>
+        <div class="ach-title">Hackathon — Jain (Deemed-to-be) University</div>
+        <div class="ach-desc">Achieved 12th place at a hackathon hosted at Jain University, demonstrating innovation, collaboration, and technical problem-solving skills under time pressure. Competed among engineering students across multiple departments.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESUME -->
+<section id="resume" style="background:var(--bg2);">
+  <div class="resume-inner">
+    <div class="section-label reveal" data-num="08" style="justify-content:center;">Resume</div>
+    <h2 class="section-title reveal">Download CV</h2>
+    <div class="section-divider reveal" style="margin:1rem auto 2rem;"></div>
+    <p class="reveal">A concise record of my academic and professional journey — internships, certifications, and projects.</p>
+    <a href="mailto:harshedu6408@gmail.com" class="resume-card reveal">
+      <div style="text-align:left;">
+        <div class="resume-file-name">Harshwardhan_Resume.pdf</div>
+        <div class="resume-meta">B.Tech CSE · Jain University · Request via email</div>
+      </div>
+      <div class="resume-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="reveal">
+      <div class="section-label" data-num="09">Contact</div>
+      <h2 class="section-title">Let's Build<br>Something</h2>
+      <div class="section-divider"></div>
+      <p class="contact-big">Got a project, internship offer, or just want to say hello? <em>I'm all ears.</em></p>
+      <div class="contact-links">
+        <a href="mailto:harshedu6408@gmail.com" class="contact-link-item"><span class="contact-link-label">Email</span>harshedu6408@gmail.com</a>
+        <a href="tel:+919301039820" class="contact-link-item"><span class="contact-link-label">Phone</span>+91 93010 39820</a>
+        <a href="https://www.linkedin.com/in/harshwardhan-nair6408" target="_blank" class="contact-link-item"><span class="contact-link-label">LinkedIn</span>linkedin.com/in/harshwardhan-nair6408</a>
+        <a href="https://github.com/23btrct044-pixel" target="_blank" class="contact-link-item"><span class="contact-link-label">GitHub</span>github.com/23btrct044-pixel</a>
+        <a href="#" class="contact-link-item"><span class="contact-link-label">Location</span>Bengaluru, Karnataka, India</a>
+      </div>
+    </div>
+    <div class="reveal">
+      <form class="contact-form" onsubmit="return false;">
+        <div class="form-group"><label class="form-label">Your name</label><input type="text" class="form-input" placeholder="Jane Doe"></div>
+        <div class="form-group"><label class="form-label">Email address</label><input type="email" class="form-input" placeholder="jane@example.com"></div>
+        <div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" placeholder="Tell me about your project or opportunity..."></textarea></div>
+        <button type="submit" class="btn-primary" style="align-self:flex-start;">Send Message →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-copy">© 2025 Harshwardhan Nair — Designed &amp; Built with ♥</div>
+  <div class="footer-links">
+    <a href="https://github.com/23btrct044-pixel" target="_blank">GitHub</a>
+    <a href="https://www.linkedin.com/in/harshwardhan-nair6408" target="_blank">LinkedIn</a>
+    <a href="mailto:harshedu6408@gmail.com">Email</a>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx=0, my=0, rx=0, ry=0;
+  document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+  document.querySelectorAll('a,button,.project-card,.skill-chip,.tag,.cert-card').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('expand'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('expand'));
+  });
+  (function anim() {
+    cursor.style.transform = `translate(${mx-5}px,${my-5}px)`;
+    rx += (mx-rx-18)*0.12; ry += (my-ry-18)*0.12;
+    ring.style.transform = `translate(${rx}px,${ry}px)`;
+    requestAnimationFrame(anim);
+  })();
+
+  // Scroll reveal + skill bars
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e,i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i*80);
+        e.target.querySelectorAll('.skill-fill').forEach(b => b.style.width = b.dataset.width+'%');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal,.edu-item,.project-card,.cert-card').forEach(el => obs.observe(el));
+
+  const barObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.skill-fill').forEach(b => b.style.width = b.dataset.width+'%');
+        barObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.skills-categories').forEach(el => barObs.observe(el));
+</script>
+</body>
+</html>
